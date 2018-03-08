@@ -6,49 +6,51 @@ Solution found on ServiceNow community https://community.servicenow.com/thread/1
 ## Client Script
 In this case we'll pass 2 parameters, the first contains the sys_id and the second the display name.<br />
 
-`function onChange(control, oldValue, newValue, isLoading, isTemplate) {`
-	`if (isLoading || newValue === '') {`
-		`return;`
-	`}`
-	`//AJAX call to lookup Service Offering`
-	`var ga = new GlideAjax('skaFinanceUtils');`
-	`ga.addParam('sysparm_name','getServiceOffering');`
-	`ga.addParam('sysparm_skaCategory', newValue);`
-	`ga.getXML(parseSO);`
-`}`
+```javascript
+function onChange(control, oldValue, newValue, isLoading, isTemplate) {
+	if (isLoading || newValue === '') {
+		return;
+	}
+	//AJAX call to lookup Service Offering
+	var ga = new GlideAjax('financeUtils');
+	ga.addParam('sysparm_name','getServiceOffering');
+	ga.addParam('sysparm_category', newValue);
+	ga.getXML(parseSO);
+}
 
-`function parseSO(response) {`
-	`var answer = response.responseXML.documentElement.getAttribute("answer");`
-	`if (answer){`
-		`answer = answer.evalJSON();`
-		`g_form.setValue('service_offering', answer.so_id, answer.so_name);`
-	`}`
-`}`
+function parseSO(response) {
+	var answer = response.responseXML.documentElement.getAttribute("answer");
+	if (answer){
+		answer = answer.evalJSON();
+		g_form.setValue('service_offering', answer.so_id, answer.so_name);
+	}
+}
+```
 
 ## Script Include
+```javascript
+var financeUtils = Class.create();
+skaFinanceUtils.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
-`var skaFinanceUtils = Class.create();`
-`skaFinanceUtils.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {`
-
-	`getServiceOffering: function(){`
-		`var cat = this.getParameter('sysparm_skaCategory');`
+	getServiceOffering: function(){
+		var cat = this.getParameter('sysparm_category');
 		
-		`//Get the Service Offering for the Category`
-		`var so = new GlideRecord('u_ska_category');`
-		`so.get(cat);`
+		//Get the Service Offering for the Category
+		var so = new GlideRecord('u_category');
+		so.get(cat);
 		
-		`//Create an object with parameters`
-		`var obj = {};`
-		`obj.so_id = so.getValue('u_service_offering');`
-		`obj.so_name = so.getDisplayValue('u_service_offering');`
+		//Create an object with parameters
+		var obj = {};
+		obj.so_id = so.getValue('u_service_offering');
+		obj.so_name = so.getDisplayValue('u_service_offering');
 		
-		`//Create a json object with the parameters`
-		`var json = new JSON();`
-		`var data = json.encode(obj);//JSON formatted str
-</javascript>ing`
+		//Create a json object with the parameters
+		var json = new JSON();
+		var data = json.encode(obj);//JSON formatted string
 		
-		`return data;`
-	`},`
+		return data;
+	},
 	
-    `type: 'skaFinanceUtils'`
-`});`
+    type: 'financeUtils'
+});
+```
