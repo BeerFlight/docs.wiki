@@ -12,9 +12,9 @@ function onChange(control, oldValue, newValue, isLoading, isTemplate) {
 		return;
 	}
 	//AJAX call to lookup Service Offering
-	var ga = new GlideAjax('financeUtils');
+	var ga = new GlideAjax('myFinanceUtils');
 	ga.addParam('sysparm_name','getServiceOffering');
-	ga.addParam('sysparm_category', newValue);
+	ga.addParam('sysparm_myCategory', newValue);
 	ga.getXML(parseSO);
 }
 
@@ -29,11 +29,11 @@ function parseSO(response) {
 
 ## Script Include
 ```javascript
-var financeUtils = Class.create();
-skaFinanceUtils.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+var myFinanceUtils = Class.create();
+myFinanceUtils.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
 	getServiceOffering: function(){
-		var cat = this.getParameter('sysparm_category');
+		var cat = this.getParameter('sysparm_myCategory');
 		
 		//Get the Service Offering for the Category
 		var so = new GlideRecord('u_category');
@@ -51,6 +51,6 @@ skaFinanceUtils.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 		return data;
 	},
 	
-    type: 'financeUtils'
+    type: 'myFinanceUtils'
 });
 ```
